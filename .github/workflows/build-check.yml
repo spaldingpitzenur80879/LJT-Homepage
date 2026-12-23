@@ -1,0 +1,45 @@
+# TEMPORARY build validation workflow - to be deleted
+name: Jekyll Build Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
+          cache-version: 0
+      - name: Build with Jekyll
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+      - name: Report
+        run: |
+          echo "=== Homepage <title> ==="
+          grep -o "<title>[^<]*</title>" _site/index.html | head -2
+          echo "=== Homepage key facts ==="
+          grep -c "Junteng Liu" _site/index.html
+          grep -c "Zhiyuan Honor Scholarship" _site/index.html
+          grep -c "jliugi@connect.ust.hk" _site/index.html
+          echo "=== CV page key facts ==="
+          ls -1 _site/cv/
+          grep -c "Shanghai Jiao Tong University" _site/cv/index.html
+          grep -c "Tencent WXG" _site/cv/index.html
+          grep -c "SynLogic" _site/cv/index.html
+          echo "=== Publications page categories ==="
+          grep -o "<h2>[^<]*</h2>" _site/publications/index.html
+          echo "=== Sidebar contact ==="
+          grep -c "Vicent0205" _site/index.html
+          echo "=== Any leftover template placeholders ==="
+          grep -rl "Paper Title Number" _site/ || echo "none"
+          grep -rl "Your Sidebar Name" _site/ || echo "none"
